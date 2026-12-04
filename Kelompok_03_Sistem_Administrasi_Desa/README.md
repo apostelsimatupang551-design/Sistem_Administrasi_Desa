@@ -81,7 +81,21 @@ Kelompok_03_Sistem_Administrasi_Desa/
 
 > **Catatan Keamanan**: Jangan pernah menyimpan password atau credential PostgreSQL di dalam repository Git.
 
-### A. Menggunakan `psql` secara berurutan
+### A. Menggunakan pgAdmin 4
+
+GitHub menyimpan file proyek dan skrip SQL; GitHub bukan server database dan tidak terhubung langsung ke pgAdmin. Clone atau unduh repository ke komputer terlebih dahulu, lalu gunakan pgAdmin untuk terhubung ke server PostgreSQL.
+
+1. Pastikan PostgreSQL berjalan. Di pgAdmin, klik kanan **Servers** → **Register** → **Server**.
+2. Pada tab **General**, isi nama koneksi, misalnya `PostgreSQL Lokal`.
+3. Pada tab **Connection**, isi **Host name/address** (`localhost` untuk server lokal), **Port** (`5432` jika tidak diubah), **Maintenance database** (`postgres`), dan username PostgreSQL. Masukkan password PostgreSQL yang dibuat saat instalasi; password GitHub tidak digunakan di sini.
+4. Klik **Save**, lalu buka koneksi server. Jika PostgreSQL berada di layanan hosting, gunakan nilai host, port, database, dan username dari penyedia layanan tersebut.
+5. Klik kanan database `postgres` → **Query Tool**. Gunakan tombol **Open File** untuk membuka `database/01_create_database.sql` dari salinan lokal repository, lalu jalankan dengan **Execute** (ikon ▶ / F5).
+6. Refresh **Databases**, lalu pilih database `sbd_desa` → **Query Tool**. Buka dan jalankan skrip berikut satu per satu sesuai urutan:
+   `02_schema.sql`, `03_seed.sql`, `04_queries.sql`, `05_views.sql`, `06_indexes.sql`, `07_functions_triggers.sql`, `08_security.sql`, dan `09_testing.sql`.
+
+Jalankan `01_create_database.sql` saat terhubung ke database `postgres`, bukan `sbd_desa`. Jalankan skrip lainnya pada `sbd_desa`. Untuk pemakaian biasa, `03_seed.sql` cukup dijalankan sekali; menjalankannya dua kali hanya diperlukan saat menguji idempotensi seed.
+
+### B. Menggunakan `psql` secara berurutan
 
 1. Buat database `sbd_desa`:
    ```bash
@@ -101,7 +115,7 @@ Kelompok_03_Sistem_Administrasi_Desa/
    psql -U postgres -d sbd_desa -f database/09_testing.sql
    ```
 
-### B. Backup & Restore Baseline
+### C. Backup & Restore Baseline
 
 ```bash
 pg_dump -U postgres -d sbd_desa -F c -f backup/sbd_desa_baseline.dump
@@ -114,7 +128,7 @@ Verifikasi pada kedua database (`sbd_desa` dan `sbd_desa_restore`):
 SELECT count(*) FROM desa.warga; -- Hasil harus sama: 300
 ```
 
-### C. Script Otomatis (Windows PowerShell)
+### D. Script Otomatis (Windows PowerShell)
 
 Jalankan `.\run_baseline.ps1` untuk mengeksekusi seluruh rangkaian `01`–`09`, `pg_dump`, `pg_restore`, verifikasi baris, serta menyimpan log hasil ke folder `evidence/`.
 
